@@ -1,0 +1,27 @@
+import { useMemo, useState } from "react";
+import type { Meal, MealInput } from "../types/meal";
+import { useRecipes } from "../hooks/useRecipes";
+import MealItem from "./MealItem";
+
+export default function MealList({ meals, onUpdate, onDelete }: {
+  meals: Meal[]; onUpdate: (id: string, input: MealInput) => string | null; onDelete: (id: string) => void;
+}) {
+  const [search, setSearch] = useState("");
+  const [category, setCategory] = useState("All meals");
+  const [sort, setSort] = useState("newest");
+  const { recipes, isLoading, error, hasSearched } = useRecipes(search);
+  const categories = useMemo(() => ["All meals", ...Array.from(new Set(meals.map((meal) => meal.category))).sort()], [meals]);
+  const filtered = useMemo(() => meals.filter((meal) =>
+    meal.name.toLocaleLowerCase().includes(search.toLocaleLowerCase()) && (category === "All meals" || meal.category === category)
+  ).sort((a, b) => sort === "calories-high" ? b.calories - a.calories : sort === "calories-low" ? a.calories - b.calories : sort === "name" ? a.name.localeCompare(b.name) : b.createdAt.localeCompare(a.createdAt)), [meals, search, category, sort]);
+
+  return <section className="log-panel">
+    <div className="section-heading"><div><span className="eyebrow">YOUR DAILY RECORD</span><h2>Food log <span className="count-pill">{filtered.length}</span></h2></div></div>
+    <div className="toolbar"><label className="search-box"><span aria-hidden="true">⌕</span><input aria-label="Search meals" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search meals or recipes..." /></label>
+      <select aria-label="Filter by category" value={category} onChange={(event) => setCategory(event.target.value)}>{categories.map((item) => <option key={item}>{item}</option>)}</select>
+      <select aria-label="Sort meals" value={sort} onChange={(event) => setSort(event.target.value)}><option value="newest">Newest first</option><option value="calories-low">Calories: low to high</option><option value="calories-high">Calories: high to low</option><option value="name">Name: A–Z</option></select>
+    </div>
+    {search.trim().length >= 2 && <div className="recipe-results"><div className="recipe-heading"><strong>Recipe ideas</strong><span>Powered by DummyJSON</span></div>{isLoading && <p className="subtle-message">Searching recipes…</p>}{error && <p className="form-error">{error}</p>}{hasSearched && !isLoading && !error && recipes.length === 0 && <p className="subtle-message">No recipe suggestions found.</p>}{recipes.slice(0, 3).map((recipe) => <div className="recipe-suggestion" key={recipe.id}><span>{recipe.name}</span><small>{recipe.caloriesPerServing} kcal · {recipe.mealType.join(", ")}</small></div>)}</div>}
+    <div className="meal-list">{filtered.length ? filtered.map((meal) => <MealItem key={meal.id} meal={meal} onUpdate={onUpdate} onDelete={onDelete} />) : <div className="empty-state"><span aria-hidden="true">🥑</span><strong>{meals.length ? "No meals match your filters" : "Your food log is empty"}</strong><p>{meals.length ? "Try a different search or category." : "Add your first meal to start tracking your daily nutrition."}</p></div>}</div>
+  </section>;
+}
