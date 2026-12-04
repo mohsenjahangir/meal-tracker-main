@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import MealForm from "./components/MealForm";
 import MealList from "./components/MealList";
 import { useMeals } from "./context/MealsContext";
@@ -7,22 +7,39 @@ function StatCard({ label, value, suffix, icon }: { label: string; value: string
   return <article className="stat-card"><span className="stat-icon" aria-hidden="true">{icon}</span><div><span className="stat-label">{label}</span><strong>{value}<small>{suffix}</small></strong></div></article>;
 }
 
+const DEFAULT_GOAL = 2000;
+const GOAL_KEY = "nourish:daily-goal:v1";
+
 export default function App() {
   const { meals, addMeal, updateMeal, deleteMeal, clearMeals } = useMeals();
+  const [dailyGoal, setDailyGoal] = useState(() => {
+    try {
+      const stored = Number(window.localStorage.getItem(GOAL_KEY));
+      return Number.isFinite(stored) && stored >= 500 && stored <= 6000 ? stored : DEFAULT_GOAL;
+    } catch { return DEFAULT_GOAL; }
+  });
+
+  useEffect(() => {
+    try { window.localStorage.setItem(GOAL_KEY, String(dailyGoal)); } catch { /* Session-only fallback. */ }
+  }, [dailyGoal]);
+
   const stats = useMemo(() => {
     const calories = meals.reduce((total, meal) => total + meal.calories, 0);
+    const today = new Date().toDateString();
+    const todayMeals = meals.filter((meal) => new Date(meal.createdAt).toDateString() === today);
     return {
       calories,
       count: meals.length,
       average: meals.length ? Math.round(calories / meals.length) : 0,
       categories: new Set(meals.map((meal) => meal.category)).size,
+      todayCalories: todayMeals.reduce((total, meal) => total + meal.calories, 0),
+      todayCount: todayMeals.length,
     };
   }, [meals]);
 
+  const goalPercent = Math.round((stats.todayCalories / dailyGoal) * 100);
   const handleClearMeals = () => {
-    if (meals.length && window.confirm("Delete every meal in your log? This cannot be undone.")) {
-      clearMeals();
-    }
+    if (meals.length && window.confirm("Delete every meal in your log? This cannot be undone.")) clearMeals();
   };
 
   return <main className="app-shell">
@@ -36,7 +53,7 @@ export default function App() {
       <div>
         <span className="eyebrow">A LITTLE MORE MINDFUL, EVERY DAY</span>
         <h1>Make every meal<br/><em>count.</em></h1>
-        <p>A simple space to keep track of what you eat, understand your habits, and make informed choices.</p>
+        <p>A calm, private space to record what you eat, understand your patterns, and build habits that feel sustainable.</p>
       </div>
       <div className="hero-art" aria-hidden="true">
         <div className="hero-circle circle-one"/><div className="hero-circle circle-two"/>
@@ -45,9 +62,27 @@ export default function App() {
     </section>
     <section className="stats-grid" aria-label="Nutrition summary">
       <StatCard label="Meals logged" value={String(stats.count)} icon="🍽️"/>
-      <StatCard label="Total calories" value={stats.calories.toLocaleString()} suffix="kcal" icon="⚡"/>
+      <StatCard label="Calories logged" value={stats.calories.toLocaleString()} suffix="kcal" icon="⚡"/>
       <StatCard label="Average per meal" value={String(stats.average)} suffix="kcal" icon="◉"/>
-      <StatCard label="Categories" value={String(stats.categories)} icon="✳"/>
+      <StatCard label="Categories tried" value={String(stats.categories)} icon="✳"/>
+    </section>
+    <section className="goal-panel" aria-label="Daily calorie goal">
+      <div className="goal-copy">
+        <span className="eyebrow">TODAY'S OVERVIEW · {new Date().toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })}</span>
+        <h2>{stats.todayCalories.toLocaleString()} <small>/ {dailyGoal.toLocaleString()} kcal</small></h2>
+        <p>{stats.todayCount} meal{stats.todayCount === 1 ? "" : "s"} logged today · {goalPercent >= 100 ? "Daily target reached" : `${Math.max(0, dailyGoal - stats.todayCalories).toLocaleString()} kcal to your target`}</p>
+      </div>
+      <div className="goal-control">
+        <label htmlFor="daily-goal">Daily target</label>
+        <div><input id="daily-goal" type="number" min="500" max="6000" step="100" value={dailyGoal} onChange={(event) => {
+          const value = Number(event.target.value);
+          if (Number.isFinite(value) && value >= 500 && value <= 6000) setDailyGoal(value);
+        }}/><span>kcal</span></div>
+      </div>
+      <div className="goal-track" role="progressbar" aria-label="Daily calorie goal progress" aria-valuenow={Math.min(goalPercent, 100)} aria-valuemin={0} aria-valuemax={100}>
+        <span style={{ width: `${Math.min(goalPercent, 100)}%` }}/>
+      </div>
+      <span className="goal-percent">{goalPercent}% of your daily target</span>
     </section>
     <div className="content-grid">
       <MealForm onAdd={addMeal}/>

@@ -1,24 +1,24 @@
-# Nourish — Meal Tracker
+# Nourish — Personal Nutrition Journal
 
-A responsive personal food journal built with React, TypeScript and Vite. Users can log meals, edit or remove entries, filter and sort their food log, review calorie summaries, and explore recipe suggestions from the DummyJSON Recipes API.
+A responsive personal food journal built with React, TypeScript and Vite. Log meals, review calorie summaries, set a personal daily calorie target, edit entries, and explore recipe ideas through the DummyJSON Recipes API.
 
 **Live demo:** https://meal-tracker-main.vercel.app/  
 **Source code:** https://github.com/mohsenjahangir/meal-tracker-main
 
 ## Highlights
 
-- Create, update and delete meal entries.
-- Client-side validation and duplicate detection.
-- Persistent meal data using browser Local Storage.
-- Runtime validation when reading persisted data and external API responses.
+- Create, update and delete meal entries with validation.
+- Persistent food journal using browser Local Storage.
+- Editable daily calorie target, saved between visits.
+- Daily progress summary alongside all-time meal statistics.
 - Search, category filtering and sorting.
-- Dashboard metrics: meal count, total calories, average calories and categories.
-- Debounced recipe search with `AbortController` request cancellation.
-- Responsive layout and accessible form labels and action names.
+- Debounced recipe search with request cancellation.
+- Loading, empty and error states.
+- Responsive layout and accessible controls.
 
 ## Tech stack
 
-React 19 · TypeScript · Vite · React Context · Custom Hooks · Fetch API · AbortController · CSS · Local Storage
+React 19 · TypeScript · Vite · React Context · Custom Hooks · Fetch API · AbortController · Local Storage · CSS
 
 ## Run locally
 
@@ -27,7 +27,7 @@ npm install
 npm run dev
 ```
 
-## Build and lint
+## Build
 
 ```bash
 npm run build
@@ -35,25 +35,10 @@ npm run preview
 npm run lint
 ```
 
-## Project structure
+## Data and privacy
 
-```text
-src/
-  components/       Meal form, meal list and editable meal item
-  context/          Meals provider and useMeals hook
-  hooks/            Recipe search hook
-  lib/              Local Storage parsing and persistence
-  types/            Domain types
-```
+Meal entries and the daily target are stored in the current browser. They are not sent to a backend and do not sync across devices. Recipe suggestions are retrieved from the public [DummyJSON Recipes API](https://dummyjson.com/docs/recipes).
 
-## Data flow and validation
+## Notes
 
-- Meal entries are stored locally in the current browser using Local Storage; they are not sent to a backend.
-- Persisted values and external API responses are runtime-validated before being used by the UI.
-- Recipe suggestions are fetched from the public DummyJSON API when a search query contains at least two characters.
-- Debounced requests use `AbortController` to cancel outdated network requests.
-
-## Limitations
-
-- There is no account system or cross-device synchronization.
-- Calorie values are user-entered or supplied by the recipe API and are estimates, not medical or dietary advice.
+Calorie values are user-entered estimates. This portfolio demo is a food-journaling tool, not medical or dietary advice.
