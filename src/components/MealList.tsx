@@ -3,8 +3,11 @@ import type { Meal, MealInput } from "../types/meal";
 import { useRecipes } from "../hooks/useRecipes";
 import MealItem from "./MealItem";
 
-export default function MealList({ meals, onUpdate, onDelete }: {
-  meals: Meal[]; onUpdate: (id: string, input: MealInput) => string | null; onDelete: (id: string) => void;
+export default function MealList({ meals, onUpdate, onDelete, onClear }: {
+  meals: Meal[];
+  onUpdate: (id: string, input: MealInput) => string | null;
+  onDelete: (id: string) => void;
+  onClear: () => void;
 }) {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All meals");
@@ -16,7 +19,7 @@ export default function MealList({ meals, onUpdate, onDelete }: {
   ).sort((a, b) => sort === "calories-high" ? b.calories - a.calories : sort === "calories-low" ? a.calories - b.calories : sort === "name" ? a.name.localeCompare(b.name) : b.createdAt.localeCompare(a.createdAt)), [meals, search, category, sort]);
 
   return <section className="log-panel">
-    <div className="section-heading"><div><span className="eyebrow">YOUR DAILY RECORD</span><h2>Food log <span className="count-pill">{filtered.length}</span></h2></div></div>
+    <div className="section-heading"><div><span className="eyebrow">YOUR DAILY RECORD</span><h2>Food log <span className="count-pill">{filtered.length}</span></h2></div>{meals.length > 0 && <button className="text-button muted" type="button" onClick={onClear}>Clear log</button>}</div>
     <div className="toolbar"><label className="search-box"><span aria-hidden="true">⌕</span><input aria-label="Search meals" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search meals or recipes..." /></label>
       <select aria-label="Filter by category" value={category} onChange={(event) => setCategory(event.target.value)}>{categories.map((item) => <option key={item}>{item}</option>)}</select>
       <select aria-label="Sort meals" value={sort} onChange={(event) => setSort(event.target.value)}><option value="newest">Newest first</option><option value="calories-low">Calories: low to high</option><option value="calories-high">Calories: high to low</option><option value="name">Name: A–Z</option></select>
