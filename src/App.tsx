@@ -51,13 +51,7 @@ export default function App() {
     </section>
     <div className="content-grid">
       <MealForm onAdd={addMeal}/>
-      <section className="log-section" aria-label="Meal history">
-        <div className="log-toolbar">
-          <div><span className="eyebrow">YOUR FOOD JOURNAL</span><h2 className="log-title">Recent meals <span className="count-pill">{stats.count}</span></h2></div>
-          {stats.count > 0 && <button className="text-button muted" type="button" onClick={handleClearMeals}>Clear log</button>}
-        </div>
-        <MealList meals={meals} onUpdate={updateMeal} onDelete={deleteMeal}/>
-      </section>
+      <MealList meals={meals} onUpdate={updateMeal} onDelete={deleteMeal} onClear={handleClearMeals}/>
     </div>
     <footer className="footer">
       <span>© {new Date().getFullYear()} Nourish</span>
