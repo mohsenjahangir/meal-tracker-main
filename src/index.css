@@ -46,3 +46,8 @@
 .footer{letter-spacing:.02em}
 @media(max-width:560px){.hero{border-radius:0 0 22px 22px}.stat-card:hover{transform:none}.meal-item:hover{background:transparent}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+
+
+/* Wider desktop canvas; preserve comfortable reading measure and mobile gutters. */
+@media(min-width:1200px){.app-shell{max-width:1600px;padding-left:clamp(36px,4vw,76px);padding-right:clamp(36px,4vw,76px)}.content-grid{grid-template-columns:minmax(320px,360px) minmax(0,1fr);gap:28px}.meal-form,.log-panel{padding:27px}.stats-grid{gap:18px}.stat-card{padding:22px}}
+@media(min-width:1700px){.app-shell{max-width:1720px;padding-left:64px;padding-right:64px}}
