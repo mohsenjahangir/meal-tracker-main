@@ -19,3 +19,30 @@
 .water-actions button:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:850px){.hydration-panel{grid-template-columns:1fr;gap:18px}}
 @media(max-width:560px){.hydration-panel{padding:18px;margin:14px 0 22px}.hydration-copy h2{font-size:24px}.water-actions{display:grid;grid-template-columns:1fr 1fr}.water-actions button:first-child{grid-column:1/-1}}
+
+/* Product-quality dashboard polish */
+::selection{background:#d6e5d0;color:#25382b}
+.app-shell{max-width:1240px}
+.topbar{position:relative}
+.brand{transition:opacity .2s ease}
+.brand:hover{opacity:.78}
+.hero{position:relative;border:1px solid #e3ebdf;background:linear-gradient(118deg,#edf3e9 0%,#f2f5ee 58%,#e8f0e9 100%);box-shadow:0 12px 34px rgba(38,74,53,.045)}
+.hero h1{letter-spacing:-2.2px}
+.hero-art{filter:saturate(.88)}
+.stat-card,.meal-form,.log-panel,.goal-panel,.hydration-panel{transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.stat-card:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(40,59,40,.09);border-color:#dfe8da}
+.meal-form,.log-panel{box-shadow:0 10px 32px rgba(40,59,40,.045)}
+.meal-form label{line-height:1.5}
+.meal-form input:focus,.meal-form select:focus,.toolbar select:focus,.edit-form input:focus,.edit-form select:focus,.recipe-search-input:focus-within,.search-box:focus-within{border-color:#91ad88;box-shadow:0 0 0 3px rgba(115,153,105,.12)}
+.button{transition:transform .2s ease,background .2s ease,box-shadow .2s ease}
+.button-primary{box-shadow:0 6px 16px rgba(44,80,56,.15)}
+.button-primary:hover{transform:translateY(-1px);box-shadow:0 9px 22px rgba(44,80,56,.2)}
+.water-actions button,.icon-button,.text-button{transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s ease}
+.water-actions button:hover:not(:disabled){transform:translateY(-1px)}
+.meal-item{transition:background .18s ease;padding-inline:8px;border-radius:10px}
+.meal-item:hover{background:#fbfcfa}
+.goal-track span,.water-track span{box-shadow:0 0 10px rgba(65,105,73,.14)}
+.empty-state{border:1px dashed #e2e9df;border-radius:14px;margin-top:8px}
+.footer{letter-spacing:.02em}
+@media(max-width:560px){.hero{border-radius:0 0 22px 22px}.stat-card:hover{transform:none}.meal-item:hover{background:transparent}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
