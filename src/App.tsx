@@ -22,7 +22,7 @@ export default function App() {
   const avatarUrl=metadata.avatar_url||metadata.picture||metadata.avatar||"";
   const provider=(user?.app_metadata?.provider||"email").toString();
   const providerName=provider==="google"?"Google":provider==="github"?"GitHub":"Email and password";
-  const initials=displayName.split(/\\s+/).filter(Boolean).slice(0,2).map((part:string)=>part[0]).join("").toUpperCase()||"N";
+  const initials=displayName.split(/\s+/).filter(Boolean).slice(0,2).map((part:string)=>part[0]).join("").toUpperCase()||"N";
   useEffect(()=>{if(!supabase)return;supabase.auth.getUser().then(({data})=>setUser(data.user));const {data}=supabase.auth.onAuthStateChange((_event,session)=>setUser(session?.user??null));return()=>data.subscription.unsubscribe();},[supabase]);
   async function submitAuth(event:FormEvent<HTMLFormElement>){event.preventDefault();if(!supabase)return;setAuthBusy(true);setAuthMessage("");const result=authMode==="signup"?await supabase.auth.signUp({email,password,options:{data:{full_name:fullName}}}):await supabase.auth.signInWithPassword({email,password});setAuthBusy(false);setAuthMessage(result.error?result.error.message:authMode==="signup"&&!result.data.session?"Check your inbox to confirm your email.":"You're signed in.");}
   async function signInWithProvider(provider:"google"|"github"){if(!supabase)return;setAuthBusy(true);setAuthMessage("");const {error}=await supabase.auth.signInWithOAuth({provider,options:{redirectTo:window.location.origin}});if(error){setAuthBusy(false);setAuthMessage(error.message);}}
