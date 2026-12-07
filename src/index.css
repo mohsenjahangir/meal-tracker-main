@@ -51,3 +51,11 @@
 /* Wider desktop canvas; preserve comfortable reading measure and mobile gutters. */
 @media(min-width:1200px){.app-shell{max-width:1600px;padding-left:clamp(36px,4vw,76px);padding-right:clamp(36px,4vw,76px)}.content-grid{grid-template-columns:minmax(320px,360px) minmax(0,1fr);gap:28px}.meal-form,.log-panel{padding:27px}.stats-grid{gap:18px}.stat-card{padding:22px}}
 @media(min-width:1700px){.app-shell{max-width:1720px;padding-left:64px;padding-right:64px}}
+
+.account-button{border:1px solid #dce5dc;border-radius:999px;background:#fff;color:#294233;padding:10px 16px;font:600 12px/1.2 inherit;cursor:pointer;white-space:nowrap;transition:background .2s ease,transform .2s ease}
+.account-button:hover{background:#f2f6f1;transform:translateY(-1px)}
+.account-submit{border:0;border-radius:999px;background:#294b38;color:#fff;padding:13px 18px;font:600 13px inherit;cursor:pointer}
+.account-submit:disabled{opacity:.55;cursor:not-allowed}
+[role="dialog"] input{width:100%;border:1px solid #dce5dc;border-radius:9px;padding:12px 13px;color:#24352b;background:#fff;outline-offset:2px}
+[role="dialog"] input:focus{outline:2px solid #78947d}
+@media(max-width:560px){.topbar{flex-wrap:wrap;gap:12px}.account-button{margin-left:auto}}
