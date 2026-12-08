@@ -3,8 +3,8 @@ import type { Meal, MealInput } from "../types/meal";
 
 const categoryIcons: Record<string, string> = { Breakfast: "☀️", Lunch: "🥗", Dinner: "🍲", Snack: "🍎", Dessert: "🍰" };
 
-export default function MealItem({ meal, onUpdate, onDelete }: {
-  meal: Meal; onUpdate: (id: string, input: MealInput) => string | null; onDelete: (id: string) => void;
+export default function MealItem({ meal, onUpdate, onDelete, onRepeat }: {
+  meal: Meal; onUpdate: (id: string, input: MealInput) => string | null; onDelete: (id: string) => void; onRepeat: (meal: Meal) => void;
 }) {
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(meal.name);
@@ -31,7 +31,7 @@ export default function MealItem({ meal, onUpdate, onDelete }: {
     </form> : <>
       <div className="meal-info"><strong>{meal.name}</strong><span>{meal.category} · {new Date(meal.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span></div>
       <div className="meal-calories"><strong>{meal.calories.toLocaleString()}</strong><span>kcal</span></div>
-      <div className="item-actions"><button className="icon-button" type="button" aria-label={`Edit ${meal.name}`} onClick={() => setEditing(true)}>✎</button><button className="icon-button danger" type="button" aria-label={`Delete ${meal.name}`} onClick={() => onDelete(meal.id)}>×</button></div>
+      <div className="item-actions"><button className="icon-button repeat-button" type="button" aria-label={`Log ${meal.name} again`} title="Log again" onClick={() => onRepeat(meal)}>↻</button><button className="icon-button" type="button" aria-label={`Edit ${meal.name}`} onClick={() => setEditing(true)}>✎</button><button className="icon-button danger" type="button" aria-label={`Delete ${meal.name}`} onClick={() => onDelete(meal.id)}>×</button></div>
     </>}
   </article>;
 }
