@@ -17,9 +17,9 @@ export function MealsProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     writeMeals(meals);
-  }, [meals]);
+  }, []);
 
-  const validate = useCallback((input: MealInput, exceptId?: string): string | null => {
+  const validate = useCallback((input: MealInput): string | null => {
     const name = input.name.trim();
     const category = input.category.trim();
     if (!name) return "Enter a meal name.";
@@ -44,7 +44,7 @@ export function MealsProvider({ children }: { children: ReactNode }) {
   }, [validate]);
 
   const updateMeal = useCallback((id: string, input: MealInput) => {
-    const error = validate(input, id);
+    const error = validate(input);
     if (error) return error;
     setMeals((current) => current.map((meal) => meal.id === id ? {
       ...meal,
