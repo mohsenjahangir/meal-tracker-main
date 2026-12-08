@@ -11,9 +11,11 @@ A responsive personal food journal built with React, TypeScript and Vite. Log me
 - Persistent food journal using browser Local Storage.
 - Editable daily calorie target, saved between visits.
 - Daily progress summary alongside all-time meal statistics.
-- Search, category filtering and sorting.
+- Search, category and date filters (today, last seven days or all entries), plus sorting.
+- One-tap repeat logging for meals you eat regularly.
+- Seven-day calorie trend chart with logged-day and average summaries.
 - Debounced recipe search with request cancellation.
-- Loading, empty and error states.
+- Animated recipe-search skeletons, plus empty and error states.
 - Responsive layout and accessible controls.
 
 ## Tech stack
