@@ -25,11 +25,7 @@ export function MealsProvider({ children }: { children: ReactNode }) {
     if (!name) return "Enter a meal name.";
     if (!category) return "Choose a category.";
     if (!Number.isInteger(input.calories) || input.calories <= 0) return "Calories must be a positive whole number.";
-    const duplicate = meals.some((meal) =>
-      meal.id !== exceptId && meal.name.toLocaleLowerCase() === name.toLocaleLowerCase() &&
-      meal.category.toLocaleLowerCase() === category.toLocaleLowerCase()
-    );
-    return duplicate ? "This meal already exists in that category." : null;
+    return null;
   }, [meals]);
 
   const addMeal = useCallback((input: MealInput) => {
