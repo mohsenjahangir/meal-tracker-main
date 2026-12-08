@@ -12,7 +12,7 @@ function getAuthClient(){const url=import.meta.env.VITE_SUPABASE_URL as string|u
 function StatCard({ label, value, suffix, icon }: { label: string; value: string; suffix?: string; icon: string }) {
   return <article className="stat-card"><span className="stat-icon" aria-hidden="true">{icon}</span><div><span className="stat-label">{label}</span><strong>{value}<small>{suffix}</small></strong></div></article>;
 }
-const DEFAULT_GOAL = 2000, GOAL_KEY = "nourish:daily-goal:v1", WATER_GOAL = 2000;
+const DEFAULT_GOAL = 2000, GOAL_KEY = "nourish:daily-goal:v1", WATER_GOAL_KEY = "nourish:water-goal:v1";
 const waterKey = () => "nourish:water:" + new Date().toLocaleDateString("en-CA");
 export default function App() {
   const { meals, addMeal, updateMeal, deleteMeal, clearMeals } = useMeals();
@@ -32,12 +32,14 @@ export default function App() {
     try { const stored = Number(window.localStorage.getItem(GOAL_KEY)); return Number.isFinite(stored) && stored >= 500 && stored <= 6000 ? stored : DEFAULT_GOAL; }
     catch { return DEFAULT_GOAL; }
   });
+  const [waterGoal, setWaterGoal] = useState(() => { try { const stored = Number(window.localStorage.getItem(WATER_GOAL_KEY)); return Number.isFinite(stored) && stored >= 500 && stored <= 5000 ? stored : 2000; } catch { return 2000; } });
   const [water, setWater] = useState(() => {
     try { const stored = Number(window.localStorage.getItem(waterKey())); return Number.isFinite(stored) && stored >= 0 ? Math.min(stored, 10000) : 0; }
     catch { return 0; }
   });
   useEffect(() => { try { window.localStorage.setItem(GOAL_KEY, String(dailyGoal)); } catch { /* Session-only fallback. */ } }, [dailyGoal]);
   useEffect(() => { try { window.localStorage.setItem(waterKey(), String(water)); } catch { /* Session-only fallback. */ } }, [water]);
+  useEffect(() => { try { window.localStorage.setItem(WATER_GOAL_KEY, String(waterGoal)); } catch { /* Session-only fallback. */ } }, [waterGoal]);
   const stats = useMemo(() => {
     const calories = meals.reduce((total, meal) => total + meal.calories, 0), today = new Date().toDateString();
     const todayMeals = meals.filter((meal) => new Date(meal.createdAt).toDateString() === today);
@@ -45,19 +47,30 @@ export default function App() {
       categories: new Set(meals.map((meal) => meal.category)).size,
       todayCalories: todayMeals.reduce((total, meal) => total + meal.calories, 0), todayCount: todayMeals.length };
   }, [meals]);
-  const goalPercent = Math.round((stats.todayCalories / dailyGoal) * 100), waterPercent = Math.round((water / WATER_GOAL) * 100);
+  const goalPercent = Math.round((stats.todayCalories / dailyGoal) * 100), waterPercent = Math.round((water / waterGoal) * 100);
   const handleClearMeals = () => { if (meals.length && window.confirm("Delete every meal in your log? This cannot be undone.")) clearMeals(); };
   const handleRepeatMeal = (meal: (typeof meals)[number]) => { addMeal({ name: meal.name, category: meal.category, calories: meal.calories }); };
+  const downloadData = (format: "csv" | "json") => {
+    const stamp = new Date().toISOString().slice(0, 10);
+    const rows = [["Meal", "Category", "Calories", "Logged at"], ...meals.map(meal => [meal.name, meal.category, String(meal.calories), meal.createdAt])];
+    const content = format === "json" ? JSON.stringify(meals, null, 2) : rows.map(row => row.map(value => '"' + value.replace(/"/g, "\"\"") + '"').join(",")).join("\n");
+    const url = URL.createObjectURL(new Blob([content], { type: format === "json" ? "application/json" : "text/csv;charset=utf-8" }));
+    const link = document.createElement("a"); link.href = url; link.download = "nourish-" + stamp + "." + format; link.click(); URL.revokeObjectURL(url);
+  };
+  const copySummary = async () => {
+    const summary = "Nourish · " + new Date().toLocaleDateString() + "\nCalories: " + stats.todayCalories + " / " + dailyGoal + " kcal\nMeals: " + stats.todayCount + "\nWater: " + water + " / " + waterGoal + " ml";
+    try { await navigator.clipboard.writeText(summary); window.alert("Daily summary copied."); } catch { window.alert("Clipboard access unavailable."); }
+  };
   return <main className="app-shell">
     <header className="topbar"><a className="brand" href="#top" aria-label="Nourish home"><span className="brand-mark">n.</span><span>NOURISH<small>PERSONAL FOOD JOURNAL</small></span></a><div className="topbar-note"><span className="status-dot" /> Your data stays on this device</div><button type="button" className="account-button" onClick={()=>setAuthOpen(true)}>{user?displayName:"Log in / Sign up"}</button></header>
     <section className="hero" id="top"><div><span className="eyebrow">A LITTLE MORE MINDFUL, EVERY DAY</span><h1>Make every meal<br/><em>count.</em></h1><p>A calm, private space to record what you eat, understand your patterns, and build habits that feel sustainable.</p></div><div className="hero-art" aria-hidden="true"><div className="hero-circle circle-one"/><div className="hero-circle circle-two"/><span>🥑</span><small>GOOD FOOD<br/>GOOD MOOD</small></div></section>
     <section className="stats-grid" aria-label="Nutrition summary"><StatCard label="Meals logged" value={String(stats.count)} icon="🍽️"/><StatCard label="Calories logged" value={stats.calories.toLocaleString()} suffix="kcal" icon="⚡"/><StatCard label="Average per meal" value={String(stats.average)} suffix="kcal" icon="◉"/><StatCard label="Categories tried" value={String(stats.categories)} icon="✳"/></section>
     <section className="goal-panel" aria-label="Daily calorie goal"><div className="goal-copy"><span className="eyebrow">TODAY'S OVERVIEW · {new Date().toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })}</span><h2>{stats.todayCalories.toLocaleString()} <small>/ {dailyGoal.toLocaleString()} kcal</small></h2><p>{stats.todayCount} meal{stats.todayCount === 1 ? "" : "s"} logged today · {goalPercent >= 100 ? "Daily target reached" : Math.max(0, dailyGoal - stats.todayCalories).toLocaleString() + " kcal to your target"}</p></div>
       <div className="goal-control"><label htmlFor="daily-goal">Daily target</label><div><input id="daily-goal" type="number" min="500" max="6000" step="100" value={dailyGoal} onChange={(event) => { const value = Number(event.target.value); if (Number.isFinite(value) && value >= 500 && value <= 6000) setDailyGoal(value); }}/><span>kcal</span></div></div>
-      <div className="goal-track" role="progressbar" aria-label="Daily calorie goal progress" aria-valuenow={Math.min(goalPercent, 100)} aria-valuemin={0} aria-valuemax={100}><span style={{ width: Math.min(goalPercent, 100) + "%" }}/></div><span className="goal-percent">{goalPercent}% of your daily target</span>
+      <div className="goal-presets">{[1500,2000,2500,3000].map(value=><button type="button" key={value} className={dailyGoal===value?"selected":""} onClick={()=>setDailyGoal(value)}>{value}</button>)}</div><div className="goal-track" role="progressbar" aria-label="Daily calorie goal progress" aria-valuenow={Math.min(goalPercent, 100)} aria-valuemin={0} aria-valuemax={100}><span style={{ width: Math.min(goalPercent, 100) + "%" }}/></div><span className="goal-percent">{goalPercent}% of your daily target</span>
     </section>
-    <WeeklyCalorieTrend meals={meals} goal={dailyGoal}/>
-    <section className="hydration-panel" aria-label="Daily hydration tracker"><div className="hydration-copy"><span className="eyebrow">SMALL HABITS, BIG DIFFERENCE</span><h2>Stay hydrated.</h2><p>Track your water intake throughout the day.</p><strong>{water.toLocaleString()} <small>/ {WATER_GOAL.toLocaleString()} ml</small></strong></div><div className="hydration-progress"><div className="water-track" role="progressbar" aria-label="Daily water goal progress" aria-valuenow={Math.min(waterPercent,100)} aria-valuemin={0} aria-valuemax={100}><span style={{width:Math.min(waterPercent,100)+"%"}}/></div><span>{waterPercent}% of daily water goal</span><div className="water-actions"><button type="button" onClick={()=>setWater(value=>Math.max(0,value-250))} disabled={water===0}>Undo 250 ml</button><button type="button" onClick={()=>setWater(value=>Math.min(10000,value+250))}>＋ 250 ml</button><button type="button" onClick={()=>setWater(value=>Math.min(10000,value+500))}>＋ 500 ml</button></div></div></section>
+    <div className="daily-insights"><div className="daily-insights-head"><strong>Daily tools</strong><button type="button" onClick={copySummary}>Copy today’s summary ↗</button></div><div className="data-export-actions"><span>Export your food journal</span><button type="button" onClick={()=>downloadData("csv")}>Download CSV</button><button type="button" onClick={()=>downloadData("json")}>Download JSON</button></div></div><WeeklyCalorieTrend meals={meals} goal={dailyGoal}/>
+    <section className="hydration-panel" aria-label="Daily hydration tracker"><div className="hydration-copy"><span className="eyebrow">SMALL HABITS, BIG DIFFERENCE</span><h2>Stay hydrated.</h2><label className="water-goal-control">Daily target <input type="number" min="500" max="5000" step="250" value={waterGoal} onChange={event=>{const value=Number(event.target.value);if(value>=500&&value<=5000)setWaterGoal(value);}}/> ml</label><p>Track your water intake throughout the day.</p><strong>{water.toLocaleString()} <small>/ {waterGoal.toLocaleString()} ml</small></strong></div><div className="hydration-progress"><div className="water-track" role="progressbar" aria-label="Daily water goal progress" aria-valuenow={Math.min(waterPercent,100)} aria-valuemin={0} aria-valuemax={100}><span style={{width:Math.min(waterPercent,100)+"%"}}/></div><span>{waterPercent}% of daily water goal</span><div className="water-actions"><button type="button" onClick={()=>setWater(value=>Math.max(0,value-250))} disabled={water===0}>Undo 250 ml</button><button type="button" onClick={()=>setWater(value=>Math.min(10000,value+250))}>＋ 250 ml</button><button type="button" onClick={()=>setWater(value=>Math.min(10000,value+500))}>＋ 500 ml</button><button type="button" onClick={()=>setWater(value=>Math.min(10000,value+750))}>＋ 750 ml</button><button type="button" onClick={()=>setWater(0)}>Reset today</button></div></div></section>
     <div className="content-grid"><MealForm onAdd={addMeal}/><MealList meals={meals} onUpdate={updateMeal} onDelete={deleteMeal} onClear={handleClearMeals} onRepeat={handleRepeatMeal}/></div>
     {authOpen&&<div role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)setAuthOpen(false);}} style={{position:"fixed",inset:0,zIndex:1000,background:"rgba(20,30,23,.55)",display:"grid",placeItems:"center",padding:18}}>
       <section role="dialog" aria-modal="true" aria-labelledby="nourish-auth-title" style={{width:"min(100%,430px)",background:"#fff",color:"#24352b",padding:"clamp(24px,5vw,40px)",borderRadius:18,boxShadow:"0 20px 70px #0003",position:"relative"}}>
