@@ -5,11 +5,6 @@ const CLEARED_KEY = "meal-tracker:demo-cleared:v1";
 
 export function createDemoMeals(): Meal[] {
   const now = new Date();
-  const todayAt = (hours: number, minutes: number) => {
-    const date = new Date(now);
-    date.setHours(hours, minutes, 0, 0);
-    return date.toISOString();
-  };
   const examples = [
     { id: "demo-oatmeal", name: "Greek yogurt & berry oats", category: "Breakfast", calories: 320, hours: 8, minutes: 15 },
     { id: "demo-lunch", name: "Grilled chicken quinoa bowl", category: "Lunch", calories: 540, hours: 12, minutes: 40 },
