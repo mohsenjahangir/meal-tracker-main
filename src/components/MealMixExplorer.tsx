@@ -55,7 +55,7 @@ export default function MealMixExplorer({ meals }: { meals: Meal[] }) {
               <span>{meal.name}</span>
               <strong>{meal.calories.toLocaleString()} <small>kcal</small></strong>
             </div>
-          )) : <p className="meal-mix-empty">No {selected.toLowerCase()} entries yet. Add one to populate this view.</p>}
+          )) : <p className="meal-mix-empty">{selected === "All" ? "No meals logged yet. Add your first meal to populate this view." : `No ${selected.toLowerCase()} entries yet. Add one to populate this view.`}</p>}
         </div>
         <div className="meal-mix-legend" aria-label="Filter by meal category">
           <button type="button" className={selected === "All" ? "is-selected" : ""} aria-pressed={selected === "All"} onClick={() => setSelected("All")}>All meals</button>
