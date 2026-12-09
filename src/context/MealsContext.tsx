@@ -17,7 +17,7 @@ export function MealsProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     writeMeals(meals);
-  }, []);
+  }, [meals]);
 
   const validate = useCallback((input: MealInput): string | null => {
     const name = input.name.trim();
@@ -26,7 +26,7 @@ export function MealsProvider({ children }: { children: ReactNode }) {
     if (!category) return "Choose a category.";
     if (!Number.isInteger(input.calories) || input.calories <= 0) return "Calories must be a positive whole number.";
     return null;
-  }, [meals]);
+  }, []);
 
   const addMeal = useCallback((input: MealInput) => {
     const error = validate(input);
