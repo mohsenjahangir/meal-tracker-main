@@ -6,10 +6,10 @@ const CLEARED_KEY = "meal-tracker:demo-cleared:v1";
 export function createDemoMeals(): Meal[] {
   const now = new Date();
   const examples = [
-    { id: "demo-oatmeal", name: "Greek yogurt & berry oats", category: "Breakfast", calories: 320, hours: 8, minutes: 15 },
-    { id: "demo-lunch", name: "Grilled chicken quinoa bowl", category: "Lunch", calories: 540, hours: 12, minutes: 40 },
-    { id: "demo-snack", name: "Apple & almond butter", category: "Snack", calories: 210, hours: 15, minutes: 10 },
-    { id: "demo-dinner", name: "Salmon, rice & roasted greens", category: "Dinner", calories: 610, hours: 19, minutes: 0 },
+    { id: "sample-oatmeal", name: "Greek yogurt & berry oats", category: "Breakfast", calories: 320, hours: 8, minutes: 15 },
+    { id: "sample-lunch", name: "Grilled chicken quinoa bowl", category: "Lunch", calories: 540, hours: 12, minutes: 40 },
+    { id: "sample-snack", name: "Apple & almond butter", category: "Snack", calories: 210, hours: 15, minutes: 10 },
+    { id: "sample-dinner", name: "Salmon, rice & roasted greens", category: "Dinner", calories: 610, hours: 19, minutes: 0 },
   ];
   return examples.map((meal, index) => {
     const date = new Date(now);
@@ -40,7 +40,7 @@ export function readMeals(): Meal[] {
       const ids = new Set(parsed.map((meal) => meal.id));
       if (ids.size !== parsed.length) return [];
       // Remove seeded examples from older builds while preserving user-created entries.
-      return parsed.filter((meal) => !meal.id.startsWith("demo-"));
+      return parsed.filter((meal) => !meal.id.startsWith("sample-"));
     }
 
     // Migrate entries saved by the earlier portfolio version.
@@ -57,7 +57,7 @@ export function readMeals(): Meal[] {
       return [{ id: String(item.id ?? crypto.randomUUID()), name: item.name.trim(),
         category: item.category.trim(), calories: item.calories, createdAt: new Date().toISOString() }];
     });
-    return migrated.filter((meal) => !meal.id.startsWith("demo-"));
+    return migrated.filter((meal) => !meal.id.startsWith("sample-"));
   } catch {
     return [];
   }
