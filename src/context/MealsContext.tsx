@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Meal, MealInput } from "../types/meal";
-import { markMealsActive, markMealsCleared, readMeals, writeMeals } from "../lib/mealStorage";
+import { createDemoMeals, markMealsActive, markMealsCleared, readMeals, writeMeals } from "../lib/mealStorage";
 
 interface MealsContextValue {
   meals: Meal[];
@@ -8,6 +8,7 @@ interface MealsContextValue {
   updateMeal: (id: string, input: MealInput) => string | null;
   deleteMeal: (id: string) => void;
   clearMeals: () => void;
+  loadDemoMeals: () => void;
 }
 
 const MealsContext = createContext<MealsContextValue | null>(null);
@@ -60,9 +61,10 @@ export function MealsProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const clearMeals = useCallback(() => { markMealsCleared(); setMeals([]); }, []);
+  const loadDemo = useCallback(() => { setMeals(createDemoMeals()); }, []);
 
-  const value = useMemo(() => ({ meals, addMeal, updateMeal, deleteMeal, clearMeals }),
-    [meals, addMeal, updateMeal, deleteMeal, clearMeals]);
+  const value = useMemo(() => ({ meals, addMeal, updateMeal, deleteMeal, clearMeals, loadDemoMeals: loadDemo }),
+    [meals, addMeal, updateMeal, deleteMeal, clearMeals, loadDemo]);
 
   return <MealsContext.Provider value={value}>{children}</MealsContext.Provider>;
 }
