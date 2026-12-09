@@ -45,6 +45,18 @@ export default function MealMixExplorer({ meals }: { meals: Meal[] }) {
             <span>of logged meals</span>
           </div>
         </div>
+        <div className="meal-mix-preview" aria-live="polite">
+          <div className="meal-mix-preview-heading">
+            <strong>{selected === "All" ? "Latest entries" : selected + " entries"}</strong>
+            <span>{visibleMeals.length} total</span>
+          </div>
+          {visibleMeals.length ? visibleMeals.slice(0, 3).map((meal) => (
+            <div className="meal-mix-preview-row" key={meal.id}>
+              <span>{meal.name}</span>
+              <strong>{meal.calories.toLocaleString()} <small>kcal</small></strong>
+            </div>
+          )) : <p className="meal-mix-empty">No {selected.toLowerCase()} entries yet. Add one to populate this view.</p>}
+        </div>
         <div className="meal-mix-legend" aria-label="Filter by meal category">
           <button type="button" className={selected === "All" ? "is-selected" : ""} aria-pressed={selected === "All"} onClick={() => setSelected("All")}>All meals</button>
           {categoryStats.map((category) => (
