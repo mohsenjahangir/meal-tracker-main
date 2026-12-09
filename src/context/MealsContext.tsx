@@ -61,7 +61,7 @@ export function MealsProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const clearMeals = useCallback(() => { markMealsCleared(); setMeals([]); }, []);
-  const loadDemo = useCallback(() => { setMeals(createDemoMeals()); }, []);
+  const loadDemo = useCallback(() => { markMealsActive(); setMeals(createDemoMeals()); }, []);
 
   const value = useMemo(() => ({ meals, addMeal, updateMeal, deleteMeal, clearMeals, loadDemoMeals: loadDemo }),
     [meals, addMeal, updateMeal, deleteMeal, clearMeals, loadDemo]);
