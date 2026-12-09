@@ -1,6 +1,6 @@
 # Nourish — Personal Nutrition Journal
 
-A responsive personal food journal built with React, TypeScript and Vite. Log meals, review calorie summaries, set a personal daily calorie target, edit entries, and explore recipe ideas through the DummyJSON Recipes API.
+A responsive nutrition journal built with React 19, TypeScript and Vite. Log meals, explore category patterns through an interactive CSS 3D visualization, review weekly calorie trends, set personal targets, and search recipe ideas through the DummyJSON Recipes API.
 
 **Live demo:** https://meal-tracker-main.vercel.app/  
 **Source code:** https://github.com/mohsenjahangir/meal-tracker-main
@@ -17,13 +17,15 @@ A responsive personal food journal built with React, TypeScript and Vite. Log me
 - Search, category and date filters (today, last seven days or all entries), plus sorting.
 - One-tap repeat logging for meals you eat regularly.
 - Seven-day calorie trend chart with logged-day and average summaries.
+- Interactive CSS 3D meal-mix explorer with category filters and live entry totals.
+- Data-driven visual states, keyboard-accessible category controls, and reduced-motion support.
 - Debounced recipe search with request cancellation.
 - Animated recipe-search skeletons, plus empty and error states.
 - Responsive layout and accessible controls.
 
 ## Tech stack
 
-React 19 · TypeScript · Vite · React Context · Custom Hooks · Fetch API · AbortController · Local Storage · CSS
+React 19 · TypeScript · Vite · React Context · Custom Hooks · Fetch API · AbortController · Local Storage · CSS 3D Transforms · Responsive UI
 
 ## Run locally
 
@@ -39,6 +41,14 @@ npm run build
 npm run preview
 npm run lint
 ```
+
+## Engineering notes
+
+- Meal state is centralized in a typed React Context and persisted whenever the collection changes.
+- Recipe search is debounced and cancels stale requests with `AbortController`; API payloads are checked at runtime before use.
+- The 3D meal-mix view is built with native CSS perspective and transforms, so it adds no WebGL dependency or unnecessary bundle weight.
+- Category totals are calculated from the user's actual log. The visualization does not invent macro-nutrient values.
+- The interface supports responsive layouts, semantic controls, visible keyboard focus, and reduced-motion preferences.
 
 ## Data and privacy
 
