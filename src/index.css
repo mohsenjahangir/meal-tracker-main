@@ -183,3 +183,29 @@
 .meal-mix-preview-row strong{flex-shrink:0;color:#476348;font-size:10px}
 .meal-mix-preview-row small{font-size:8px;font-weight:500;color:#99a399}
 .meal-mix-empty{margin:7px 0 2px;color:#929d91;font-size:10px;line-height:1.5}
+
+
+/* Homepage: weekly consistency and one-tap repeat meals */
+.stats-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+.weekly-rhythm{display:grid;grid-template-columns:1fr minmax(260px,.9fr);gap:30px;align-items:center;margin:20px 0;padding:24px 27px;background:#fff;border:1px solid #e9eee5;border-radius:18px;box-shadow:0 5px 18px #283b2808}
+.weekly-rhythm-copy h2,.quick-add-heading h2{font:600 24px 'Playfair Display',serif;color:#2a3d2e;margin:7px 0}
+.weekly-rhythm-copy p{font-size:11px;color:#859185;line-height:1.6;margin:0}
+.weekly-rhythm-track{height:9px;border-radius:20px;background:#edf2e9;overflow:hidden}
+.weekly-rhythm-track span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#7f9f71,#315b3c);transition:width .35s ease}
+.weekly-rhythm-controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:14px}
+.weekly-rhythm-controls>span{font-size:10px;color:#879387;margin-right:auto}
+.weekly-rhythm-controls button{border:1px solid #e5ebe1;background:#fbfcfa;color:#788778;border-radius:8px;padding:7px 10px;font-size:10px}
+.weekly-rhythm-controls button.selected{border-color:#638660;background:#edf4e9;color:#315b3c;font-weight:700}
+.quick-add-panel{margin:22px 0 30px;padding:24px 27px;background:#f0f4eb;border:1px solid #e4ecde;border-radius:18px}
+.quick-add-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:16px}
+.quick-add-heading>span{font-size:8px;letter-spacing:1.2px;color:#8a9988}
+.quick-add-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.quick-add-grid article{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px;background:#fff;border:1px solid #e5ebdf;border-radius:12px;min-width:0}
+.quick-add-grid article>div{display:flex;flex-direction:column;gap:5px;min-width:0}
+.quick-add-grid strong{font-size:11px;color:#3b4e3e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.quick-add-grid article span{font-size:9px;color:#8d998e;line-height:1.4}
+.quick-add-grid button{flex-shrink:0;border:0;border-radius:8px;background:#315b3c;color:#fff;padding:9px 10px;font-size:9px;font-weight:700}
+.quick-add-grid button:hover{background:#23452d}
+.quick-add-empty{font-size:11px;color:#879387;line-height:1.7;margin:0}
+@media(max-width:900px){.stats-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.quick-add-grid{grid-template-columns:1fr}}
+@media(max-width:640px){.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.weekly-rhythm{grid-template-columns:1fr;padding:20px}.quick-add-panel{padding:20px}.quick-add-heading{align-items:flex-start;flex-direction:column}.quick-add-grid article{padding:12px}.quick-add-grid button{font-size:8px}}
