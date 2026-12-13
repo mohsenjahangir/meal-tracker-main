@@ -1,30 +1,21 @@
 import { useMemo } from "react";
 import type { Meal } from "../types/meal";
-
-const categories = ["Breakfast", "Lunch", "Dinner", "Snack", "Dessert"];
+import { MEAL_CATEGORIES, categoryCountsByDay, lastDaysTotals } from "../lib/nutrition";
 
 export default function MealRhythmHeatmap({ meals }: { meals: Meal[] }) {
-  const days = useMemo(() => Array.from({ length: 7 }, (_, index) => {
-    const date = new Date();
-    date.setHours(0, 0, 0, 0);
-    date.setDate(date.getDate() - (6 - index));
-    return date;
-  }), []);
-  const counts = useMemo(() => days.map((day) => {
-    const key = day.toDateString();
-    const dayMeals = meals.filter((meal) => new Date(meal.createdAt).toDateString() === key);
-    return categories.map((category) => dayMeals.filter((meal) => meal.category.toLowerCase() === category.toLowerCase()).length);
-  }), [days, meals]);
+  const days = useMemo(() => lastDaysTotals([]), []);
+  const counts = useMemo(() => categoryCountsByDay(meals, days), [days, meals]);
+  const categories = MEAL_CATEGORIES;
   const total = counts.flat().reduce((sum, count) => sum + count, 0);
   const max = Math.max(1, ...counts.flat());
 
   return <section className="meal-rhythm" aria-labelledby="meal-rhythm-title">
     <div className="meal-rhythm-head"><div><span className="eyebrow">YOUR HABITS, MADE VISIBLE</span><h2 id="meal-rhythm-title">Your meal rhythm.</h2><p>See how your meal logging is spread across the last seven days.</p></div><strong>{total}<small> entries</small></strong></div>
     <div className="meal-rhythm-grid" role="table" aria-label="Meal logging activity by category and day">
-      <div className="meal-rhythm-row meal-rhythm-labels" role="row"><span role="columnheader">MEAL</span>{days.map((day) => <span role="columnheader" key={day.toISOString()}>{day.toLocaleDateString(undefined, { weekday: "short" })}</span>)}</div>
+      <div className="meal-rhythm-row meal-rhythm-labels" role="row"><span role="columnheader">MEAL</span>{days.map((day) => <span role="columnheader" key={day.key}>{day.date.toLocaleDateString(undefined, { weekday: "short" })}</span>)}</div>
       {categories.map((category, rowIndex) => <div className="meal-rhythm-row" role="row" key={category}><strong role="rowheader">{category}</strong>{days.map((day, dayIndex) => {
         const count = counts[dayIndex][rowIndex];
-        return <span role="cell" key={day.toISOString()} title={category + " · " + day.toLocaleDateString() + " · " + count + " logged"} className="meal-rhythm-cell" style={{ background: count ? "rgba(66, 107, 74, " + (0.12 + count / max * 0.62) + ")" : "#f1f4ee", color: count > 0 ? "#294b38" : "#a0aa9f" }}>{count || "·"}</span>;
+        return <span role="cell" key={day.key} title={category + " · " + day.date.toLocaleDateString() + " · " + count + " logged"} className="meal-rhythm-cell" style={{ background: count ? "rgba(66, 107, 74, " + (0.12 + count / max * 0.62) + ")" : "#f1f4ee", color: count > 0 ? "#294b38" : "#a0aa9f" }}>{count || "·"}</span>;
       })}</div>)}
     </div>
     <p className="meal-rhythm-note">This is a record of what you logged, not a nutritional assessment. Empty cells simply mean no entry was recorded.</p>

@@ -1,36 +1,19 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Meal, MealInput } from "../types/meal";
 import { createDemoMeals, markMealsActive, markMealsCleared, readMeals, writeMeals } from "../lib/mealStorage";
-
-interface MealsContextValue {
-  meals: Meal[];
-  addMeal: (input: MealInput) => string | null;
-  updateMeal: (id: string, input: MealInput) => string | null;
-  deleteMeal: (id: string) => void;
-  clearMeals: () => void;
-  loadDemoMeals: () => void;
-}
-
-const MealsContext = createContext<MealsContextValue | null>(null);
+import { validateMealInput } from "../lib/mealValidation";
+import { MealsContext } from "./mealsContext";
 
 export function MealsProvider({ children }: { children: ReactNode }) {
   const [meals, setMeals] = useState<Meal[]>(readMeals);
 
+  // Persisting to localStorage synchronises React state with an external system, which is what effects are for.
   useEffect(() => {
     writeMeals(meals);
   }, [meals]);
 
-  const validate = useCallback((input: MealInput): string | null => {
-    const name = input.name.trim();
-    const category = input.category.trim();
-    if (!name) return "Enter a meal name.";
-    if (!category) return "Choose a category.";
-    if (!Number.isInteger(input.calories) || input.calories <= 0) return "Calories must be a positive whole number.";
-    return null;
-  }, []);
-
   const addMeal = useCallback((input: MealInput) => {
-    const error = validate(input);
+    const error = validateMealInput(input);
     if (error) return error;
     const meal: Meal = {
       id: crypto.randomUUID(),
@@ -42,35 +25,32 @@ export function MealsProvider({ children }: { children: ReactNode }) {
     markMealsActive();
     setMeals((current) => [meal, ...current]);
     return null;
-  }, [validate]);
-
-  const updateMeal = useCallback((id: string, input: MealInput) => {
-    const error = validate(input);
-    if (error) return error;
-    setMeals((current) => current.map((meal) => meal.id === id ? {
-      ...meal,
-      name: input.name.trim(),
-      category: input.category.trim(),
-      calories: input.calories,
-    } : meal));
-    return null;
-  }, [validate]);
-
-  const deleteMeal = useCallback((id: string) => {
-    setMeals((current) => current.filter((meal) => meal.id !== id));
   }, []);
 
-  const clearMeals = useCallback(() => { markMealsCleared(); setMeals([]); }, []);
-  const loadDemo = useCallback(() => { markMealsActive(); setMeals(createDemoMeals()); }, []);
+  const updateMeal = useCallback((id: string, input: MealInput) => {
+    const error = validateMealInput(input);
+    if (error) return error;
+    setMeals((current) =>
+      current.map((meal) =>
+        meal.id === id ? { ...meal, name: input.name.trim(), category: input.category.trim(), calories: input.calories } : meal,
+      ),
+    );
+    return null;
+  }, []);
 
-  const value = useMemo(() => ({ meals, addMeal, updateMeal, deleteMeal, clearMeals, loadDemoMeals: loadDemo }),
-    [meals, addMeal, updateMeal, deleteMeal, clearMeals, loadDemo]);
+  const deleteMeal = useCallback((id: string) => setMeals((current) => current.filter((meal) => meal.id !== id)), []);
+  const clearMeals = useCallback(() => {
+    markMealsCleared();
+    setMeals([]);
+  }, []);
+  const loadDemoMeals = useCallback(() => {
+    markMealsActive();
+    setMeals(createDemoMeals());
+  }, []);
 
+  const value = useMemo(
+    () => ({ meals, addMeal, updateMeal, deleteMeal, clearMeals, loadDemoMeals }),
+    [meals, addMeal, updateMeal, deleteMeal, clearMeals, loadDemoMeals],
+  );
   return <MealsContext.Provider value={value}>{children}</MealsContext.Provider>;
-}
-
-export function useMeals() {
-  const context = useContext(MealsContext);
-  if (!context) throw new Error("useMeals must be used inside MealsProvider.");
-  return context;
 }
