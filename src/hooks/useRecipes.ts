@@ -1,63 +1,51 @@
-import { useEffect, useState } from "react";
+import { useEffect, useReducer } from "react";
+import { RecipeServiceError, searchRecipes } from "../services/recipes";
 import type { Recipe } from "../types/recipe";
+import { useDebouncedValue } from "./useDebouncedValue";
 
-interface RecipeResponse { recipes: Recipe[] }
+export const MIN_RECIPE_QUERY = 2;
 
-function isRecipe(value: unknown): value is Recipe {
-  if (typeof value !== "object" || value === null) return false;
-  const item = value as Record<string, unknown>;
-  return typeof item.id === "number" && Number.isInteger(item.id) &&
-    typeof item.name === "string" && item.name.trim().length > 0 &&
-    typeof item.caloriesPerServing === "number" && Number.isFinite(item.caloriesPerServing) &&
-    Array.isArray(item.mealType) && item.mealType.every((type) => typeof type === "string");
+type State = { query: string; attempt: number; recipes: Recipe[]; error: string | null; settled: boolean };
+type Action =
+  | { type: "success"; query: string; attempt: number; recipes: Recipe[] }
+  | { type: "failure"; query: string; attempt: number; error: string };
+
+const initial: State = { query: "", attempt: 0, recipes: [], error: null, settled: false };
+
+function reducer(_: State, action: Action): State {
+  return action.type === "success"
+    ? { query: action.query, attempt: action.attempt, recipes: action.recipes, error: null, settled: true }
+    : { query: action.query, attempt: action.attempt, recipes: [], error: action.error, settled: true };
 }
 
-function isRecipeResponse(value: unknown): value is RecipeResponse {
-  if (typeof value !== "object" || value === null || !("recipes" in value)) return false;
-  const recipes = (value as { recipes: unknown }).recipes;
-  return Array.isArray(recipes) && recipes.every(isRecipe);
-}
-
-export function useRecipes(searchTerm: string) {
-  const [recipes, setRecipes] = useState<Recipe[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [hasSearched, setHasSearched] = useState(false);
+/**
+ * Debounced, cancellable recipe search. "Loading" is derived (a settled result exists only for an
+ * older query), so no state is set synchronously inside the effect and stale responses are impossible.
+ */
+export function useRecipes(searchTerm: string, attempt = 0, delayMs = 450) {
+  const query = useDebouncedValue(searchTerm.trim(), delayMs);
+  const [state, dispatch] = useReducer(reducer, initial);
+  const active = query.length >= MIN_RECIPE_QUERY;
 
   useEffect(() => {
-    const query = searchTerm.trim();
-    if (query.length < 2) {
-      setRecipes([]);
-      setError(null);
-      setIsLoading(false);
-      setHasSearched(false);
-      return;
-    }
-
+    if (!active) return;
     const controller = new AbortController();
-    const timer = window.setTimeout(async () => {
-      setIsLoading(true);
-      setError(null);
-      try {
-        const response = await fetch(`https://dummyjson.com/recipes/search?q=${encodeURIComponent(query)}`, { signal: controller.signal });
-        if (!response.ok) throw new Error(`Recipe service returned ${response.status}.`);
-        const payload: unknown = await response.json();
-        if (!isRecipeResponse(payload)) throw new Error("The recipe service returned an unexpected response.");
-        setRecipes(payload.recipes);
-        setHasSearched(true);
-      } catch (caught) {
-        if (caught instanceof Error && caught.name === "AbortError") return;
-        setError(caught instanceof Error ? caught.message : "Unable to search recipes right now.");
-      } finally {
-        if (!controller.signal.aborted) setIsLoading(false);
-      }
-    }, 450);
+    searchRecipes(query, controller.signal)
+      .then((recipes) => dispatch({ type: "success", query, attempt, recipes }))
+      .catch((error: unknown) => {
+        if (controller.signal.aborted) return;
+        const message = error instanceof RecipeServiceError ? error.message : "Unable to search recipes right now.";
+        dispatch({ type: "failure", query, attempt, error: message });
+      });
+    return () => controller.abort();
+  }, [active, query, attempt]);
 
-    return () => {
-      window.clearTimeout(timer);
-      controller.abort();
-    };
-  }, [searchTerm]);
-
-  return { recipes, isLoading, error, hasSearched };
+  const isCurrent = active && state.settled && state.query === query && state.attempt === attempt;
+  const pendingTyping = searchTerm.trim() !== query && searchTerm.trim().length >= MIN_RECIPE_QUERY;
+  return {
+    recipes: isCurrent ? state.recipes : [],
+    error: isCurrent ? state.error : null,
+    isLoading: (active && !isCurrent) || pendingTyping,
+    hasSearched: isCurrent && state.error === null,
+  };
 }
